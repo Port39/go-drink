@@ -1,15 +1,24 @@
 services:
   db:
+    container_name: godrink_db
     image: postgres:18
     restart: on-failure
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
   app:
+    container_name: godrink_app
     image: ghcr.io/port39/go-drink:latest
     restart: on-failure
     ports:
       - "8080:8080"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:
